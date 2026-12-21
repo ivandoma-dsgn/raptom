@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAPTOM: дизайн-система</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@200;300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+<style>
+  body { background: #fff; }
+  .page { max-width: 1440px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .panel { border-radius: 56px; padding: clamp(28px, 5vw, 80px); background: var(--bg); color: var(--ink); position: relative; overflow: hidden; }
+  .panel.black { background: #0b0c0f; color: #f6f6f8; --muted: #a2a5b1; --line: rgba(255,255,255,.16); }
+  .panel.limep { background: var(--lime); color: var(--on-lime); --muted: #3c4a16; --fig-bg: var(--lime); --fig-head: var(--on-lime); }
+  .panel.monop { background-color: #0f1014; background-image: radial-gradient(70% 60% at 90% 0%, rgba(192,255,51,.14), transparent 62%), linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: auto, 28px 28px, 28px 28px; color: #f6f6f8; --muted: #a2a5b1; --line: rgba(255,255,255,.16); --signal: var(--lime); --fig-bg: #0f1014; --fig-head: var(--lime); --fig-joint: var(--lime); }
+  .panel.white { background: #fff; }
+  .big { font-size: clamp(44px, 7.4vw, 112px); line-height: .98; font-weight: 300; letter-spacing: -.045em; text-wrap: balance; }
+  .mid { font-size: clamp(30px, 4vw, 58px); line-height: 1.06; font-weight: 300; letter-spacing: -.035em; max-width: 18ch; text-wrap: balance; }
+  .lead { font-size: clamp(17px, 1.5vw, 21px); max-width: 46ch; margin-top: 20px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 56px; align-items: start; }
+  @media (max-width: 900px) { .two, .split { grid-template-columns: minmax(0, 1fr); } .panel { border-radius: 36px; } }
+
+  .cover { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; min-height: 780px; padding-bottom: 0; }
+  .cover .wm { font-size: clamp(72px, 12.5vw, 196px); line-height: .85; font-weight: 300; letter-spacing: -.065em; margin-top: auto; padding-bottom: 72px; }
+  .cover > div { display: flex; flex-direction: column; }
+  @media (max-width: 900px) { .cover { grid-template-columns: 1fr; } }
+
+  .shot { width: 390px; height: 844px; border-radius: 52px; overflow: hidden; box-shadow: 0 0 0 9px #08090b; background: #08090b; flex: none; }
+  .shot iframe { width: 390px; height: 844px; border: 0; display: block; clip-path: inset(0 round 52px); }
+  figure { margin: 0; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(306px, 1fr)); gap: 44px 20px; margin-top: 56px; justify-items: center; }
+  .shots figure { zoom: .74; display: flex; flex-direction: column; gap: 24px; }
+  .shots figcaption { font-size: 21px; text-align: center; }
+
+  .pills { display: flex; margin-top: 12px; }
+  .pills div { height: 168px; border-radius: 999px; flex: 1; margin-left: -78px; padding: 0 30px 0 106px; display: flex; flex-direction: column; justify-content: center; position: relative; box-shadow: 0 0 0 1px rgba(128,128,140,.22); min-width: 0; }
+  .pills div:first-child { margin-left: 0; padding-left: 44px; }
+  .pills b { font-weight: 500; font-size: 18px; }
+  .pills span { font-size: 14px; }
+  @media (max-width: 900px) { .pills { flex-direction: column; } .pills div, .pills div:first-child { margin: -36px 0 0; height: 130px; padding: 20px 40px 0; } }
+
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 18px 12px 18px 0; border-top: 1px solid var(--line); font-weight: 400; vertical-align: baseline; }
+  th { color: var(--muted); font-size: 14px; border: 0; padding-bottom: 8px; }
+  .scroll { overflow-x: auto; }
+
+  .glyph { font-size: clamp(150px, 25vw, 380px); line-height: .8; font-weight: 200; letter-spacing: -.06em; }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
+  .icons div { aspect-ratio: 1; border-radius: 50%; background: var(--surface); display: grid; place-items: center; }
+  .icons .ic { width: 30px; height: 30px; }
+  .moves { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 48px; --fig-bg: #0f1014; --fig-head: var(--lime); --fig-joint: var(--lime); --signal: var(--lime); }
+  .moves figure { color: #f6f6f8; background: #0f1014; border: 1px solid rgba(255,255,255,.12); border-radius: 22px; padding: 14px 14px 20px; }
+  .moves .fig { height: auto; aspect-ratio: 1; }
+  .moves figcaption { text-align: center; font-size: 15px; margin-top: 8px; }
+  .space { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+  .space div { text-align: center; font-size: 14px; }
+  .space i { display: block; background: var(--lime); margin: 0 auto 10px; border-radius: 4px; }
+  .radii { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 48px; }
+  .radii div { border: 1px solid var(--line); height: 150px; background: var(--surface); display: grid; place-items: end start; padding: 22px; font-size: 14px; }
+  .kit { display: flex; flex-direction: column; gap: 10px; max-width: 460px; margin: 36px auto 0; }
+  .kit .nav { position: static; transform: none; align-self: center; }
+  .glassbed { border-radius: 36px; padding: 40px 28px; background: radial-gradient(circle at 20% 30%, #c0ff33 0 90px, transparent 91px), radial-gradient(circle at 78% 70%, #ff6b1f 0 70px, transparent 71px), linear-gradient(135deg, #1c202b, #3b4256); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-top: 40px; }
+  .glassbed div { min-height: 130px; border-radius: 22px; padding: 16px; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; font-size: 13px; }
+  .states { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 40px; }
+  .states > div { display: flex; flex-direction: column; gap: 10px; }
+  .states .kicker { padding-left: 4px; }
+  .easebox { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; margin-top: 32px; }
+  .ease-track { width: 280px; height: 56px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); position: relative; }
+  .ease-dot { position: absolute; left: 6px; top: 6px; width: 42px; height: 42px; border-radius: 50%; background: var(--lime); animation: slide 2.4s var(--ease) infinite alternate; }
+  @keyframes slide { to { left: calc(100% - 48px); } }
+  .rigs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 48px; }
+  .rigs figure { background: #0f1014; border: 1px solid rgba(255,255,255,.12); border-radius: 22px; padding: 18px; --fig-bg: #0f1014; --fig-head: var(--lime); --fig-joint: var(--lime); --signal: var(--lime); color: #f6f6f8; }
+  .rigs .fig { aspect-ratio: 1; height: auto; }
+  .rigs figcaption { text-align: center; margin-top: 10px; font-size: 14px; }
+  .extab td { padding: 12px 12px 12px 0; font-size: 15px; }
+  .extab h3 { font-size: 21px; font-weight: 500; padding: 36px 0 6px; letter-spacing: -.02em; }
+  .lg { width: min(100%, 420px); margin: 0 auto; display: block; }
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script src="data.js"></script>
+<script>
+/* усі значення кольорів читаються з app.css, тому сторінка не розходиться із застосунком */
+const KEYS = ['bg', 'surface', 'raised', 'ink', 'muted', 'block', 'on-block', 'block-muted', 'lime', 'on-lime', 'heat', 'signal', 'danger', 'heat-ui', 'mono', 'on-mono', 'mono-muted'];
+const probe = t => { const d = document.createElement('div'); if (t === 'dark') d.dataset.theme = 'dark'; document.body.append(d); const c = getComputedStyle(d), o = {}; for (const k of KEYS) o[k] = c.getPropertyValue('--' + k).trim(); d.remove(); return o; };
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return ((x + .05) / (y + .05)); };
+const L = probe('light'), D = probe('dark');
+const pill = (n, hex) => `<div style="background:${hex};color:${lum(hex) > .3 ? '#0d0e12' : '#f6f7f9'}"><b>${n}</b><span>${hex.toUpperCase()}</span></div>`;
+const shot = (id, name, theme) => `<figure><div class="shot"><iframe loading="lazy" title="${name}" src="index.html?demo=${id}&theme=${theme}"></iframe></div><figcaption>${name}</figcaption></figure>`;
+const kit = (theme, name) => `<section class="panel" data-theme="${theme}"><h2 class="mid">${name}</h2><div class="kit" inert>
+  <button class="btn"><span>Старт</span><span class="dot">${ic('play')}</span></button>
+  <button class="btn" disabled><span>Недоступна</span><span class="dot">${ic('right')}</span></button>
+  <div class="row" style="gap:8px"><button class="btn2 glass">${ic('pause')}Пауза</button><button class="btn2 glass">${ic('swap')}Інша вправа</button></div>
+  <div class="chips wrap"><button class="chip" aria-pressed="true">15 хв</button><button class="chip" aria-pressed="false">1 год</button><button class="chip" aria-pressed="false">Завтра</button></div>
+  <div class="card" style="padding-block:6px"><button class="sw" role="switch" aria-checked="true"><span><b>Звук підказок</b><span class="small muted">М’який сигнал</span></span><i></i></button><button class="sw" role="switch" aria-checked="false"><span><b>Старт із відліком 5 с</b><span class="small muted">Спочатку вимкнено</span></span><i></i></button></div>
+  <ol class="live"><li class="past"><span>1</span><p>Пройдений крок</p></li><li class="on"><span>2</span><p>Поточний крок</p></li><li><span>3</span><p>Наступний крок</p></li></ol>
+  <button class="opt" aria-pressed="true"><span><b>Відновлююсь</b><span class="small muted">Тільки м’які вправи</span></span><span class="mark">${ic('check')}</span></button>
+  <button class="opt" aria-pressed="false"><span><b>У нормі</b><span class="small muted">Звичайне навантаження</span></span><span class="mark">${ic('check')}</span></button>
+  <div class="card set"><p class="h2">Тривалість вправи</p><div class="seg"><button aria-pressed="false">30 с</button><button aria-pressed="true">1 хв</button><button aria-pressed="false">2 хв</button></div></div>
+  <div class="move"><span class="thumb">${fig('cat-cow')}</span><span class="grow"><b>Кішка-корова</b><span class="small muted">1 хв · Хребет</span></span>${ic('right')}</div>
+  <div class="grid2"><div class="card mono"><p class="kicker">Моноліт</p><p class="num" style="margin-top:8px">320</p></div><div class="card"><p class="kicker">Звичайна</p><p class="num" style="margin-top:8px">12</p></div></div>
+  <div class="nav glass"><button aria-current="page">${ic('home')}<span>Головна</span></button><button>${ic('moves')}</button><button>${ic('chart')}</button><button>${ic('tune')}</button></div>
+</div></section>`;
+
+const type = [['Display', 44, 600, 'Раптом час', '-.04em'], ['H1', 32, 600, 'Як ти зараз?', '-.04em'], ['H2', 21, 500, 'Тривалість вправи', '-.02em'], ['Button', 17, 600, 'Старт', '-.01em'], ['Body', 16, 400, 'Дихай рівно, плечі опусти', '0'], ['Small', 14, 400, 'Сьогодні 2 з 3', '0'], ['Підпис', 14, 500, 'Наступне нагадування', '0'], ['Графіки', 13, 500, 'Пн Вт Ср', '0']];
+const pairs = [['Текст на фоні', 'ink', 'bg'], ['Другорядний на фоні', 'muted', 'bg'], ['Другорядний на картці', 'muted', 'surface'], ['Текст на лаймі', 'on-lime', 'lime'], ['Текст на підкладці', 'ink', 'raised'], ['Другорядний на підкладці', 'muted', 'raised'], ['Текст на темній картці', 'on-block', 'block'], ['Другорядний на темній картці', 'block-muted', 'block'], ['Лайм на темній картці', 'lime', 'block'], ['Лайм на моноліті', 'lime', 'mono'], ['Другорядний на моноліті', 'mono-muted', 'mono'], ['Сигнал на фоні (лінії, 3:1)', 'signal', 'bg'], ['Помилка на картці', 'danger', 'surface'], ['Фініш на фоні (3:1)', 'heat-ui', 'bg']];
+const scr = [['welcome', 'Вітальний'], ['onb1', 'Ціль'], ['onb2', 'Стан'], ['onb3', 'Категорії'], ['onb4', 'Скільки й коли'], ['onb5', 'Ім’я'], ['auth', 'Акаунт'], ['auth&err=1', 'Акаунт: помилки'], ['verify', 'Код'], ['ready', 'План готовий'], ['home', 'Головна'], ['prep&rem=1', 'Підготовка з нагадування'], ['prep&later=1', 'Коли нагадати?'], ['timer', 'Таймер: кроки за часом'], ['timer&ex=neck-semi', 'Таймер: ліва сторона'], ['timer&ex=neck-semi&switch=1', 'Зміни сторону'], ['timer&ex=burpee&state=2', 'Таймер: повтори в ритмі'], ['done', 'Готово'], ['guide', 'Гайд, 1 з 3'], ['moves', 'Тренування: зібрати набір'], ['moves&cat=face', 'Усі вправи'], ['prep&series=1&ex=cat-cow', 'Тренування: підготовка'], ['timer&series=1&ex=cat-cow', 'Тренування: таймер'], ['done&series=1', 'Тренування: готово'], ['prep&ex=squat&state=1', 'Підготовка з бібліотеки'], ['progress', 'Прогрес'], ['settings', 'Налаштування'], ['profile', 'Профіль'], ['profile&guest=1', 'Профіль без акаунта']];
+
+const stateRow = (n, html) => `<div><p class="kicker">${n}</p>${html}</div>`;
+const states = `<div class="states" inert>
+  ${stateRow('Default', `<button class="btn"><span>Старт</span><span class="dot">${ic('play')}</span></button><button class="btn2">Другорядна</button><button class="opt" aria-pressed="false"><span><b>Варіант</b></span><span class="mark">${ic('check')}</span></button><input class="field" value="" placeholder="Email">`)}
+  ${stateRow('Hover', `<button class="btn is-hover"><span>Старт</span><span class="dot">${ic('play')}</span></button><button class="btn2 is-hover">Другорядна</button><button class="opt is-hover" aria-pressed="false"><span><b>Варіант</b></span><span class="mark">${ic('check')}</span></button><input class="field is-focus" value="marko@mail.ua">`)}
+  ${stateRow('Active / selected', `<button class="btn is-active"><span>Старт</span><span class="dot">${ic('play')}</span></button><button class="btn2 primary">Обрано</button><button class="opt" aria-pressed="true"><span><b>Варіант</b></span><span class="mark">${ic('check')}</span></button><div class="chips wrap"><button class="chip" aria-pressed="true">Обрано</button><button class="chip" aria-pressed="false">Не обрано</button></div>`)}
+  ${stateRow('Disabled', `<button class="btn" disabled><span>Недоступна</span><span class="dot">${ic('right')}</span></button><button class="btn2" disabled>Вимкнена</button>`)}
+  ${stateRow('Error', `<div class="fld"><input class="field" aria-invalid="true" value="marko@"><p class="err">${ic('close')}Введи email у форматі name@mail.com</p></div><button class="check bad" role="checkbox" aria-checked="false"><span class="box">${ic('check')}</span><span class="small">Вправи не замінюють лікаря</span></button><button class="btn2 danger">Стерти</button>`)}
+  ${stateRow('Empty', `<div class="empty"><div>${fig('child')}</div><p class="h2">Тут з’явиться твоя перша вправа</p></div>`)}
+</div>`;
+
+const glass = [['blur 8 · saturate 120', .2, 8, 120], ['blur 20 · saturate 160', .26, 20, 160], ['blur 30 · saturate 200 · nav', .36, 30, 200], ['blur 30 · strong · sheet', .74, 30, 200]];
+const rigDemo = [['jab-cross', 'Тіло: удар'], ['cat-cow', 'Тіло: кішка-корова'], ['hip-flexor', 'Тіло: випад, 2 сторони'], ['lymph-sweep', 'Обличчя: лімфодренаж'], ['eye-2020', 'Очі: 20-20-20'], ['neck-semi', 'Шия: нахил, 2 сторони']];
+const byCat = Object.entries(CATS).map(([k, t]) => [k, t, EX.filter(e => e.c === k)]);
+
+document.getElementById('page').innerHTML = `
+<section class="panel monop cover"><div><div class="row">${LOGO}</div><p class="kicker lime" style="margin-top:40px">RAPTOM, дизайн-система</p><p class="mid" style="margin-top:12px">Одна вправа. У несподіваний момент.</p><p class="lead muted">Концепт мобільного застосунку: бриф, UX, дизайн-система й інтерактивний прототип. ${EX.length} вправ, ${Object.keys(CATS).length} категорій, дві теми.</p><h1 class="wm">raptom</h1></div>
+  <div style="align-items:center;padding-top:20px"><div class="shot" style="margin-bottom:-120px"><iframe title="Головна" src="index.html?demo=home&theme=dark"></iframe></div></div></section>
+
+<section class="panel black"><p class="kicker" style="color:var(--lime)">Проблема</p><h2 class="big" style="margin-top:12px">Я не лінивий.<br>Я просто забуваю.</h2><p class="lead muted">Фітнес-застосунки чекають, поки їх відкриють. Raptom приходить сам: одна вправа, 1–3 хвилини, прості кроки на екрані.</p></section>
+
+<div class="two">
+  <section class="panel white" style="box-shadow:inset 0 0 0 1px #dcdce3"><svg class="lg" viewBox="-4 -4 48 48" aria-label="Побудова логотипа">
+    <g stroke="#c9c9d2" stroke-width=".12" fill="none">${Array.from({ length: 11 }, (_, i) => `<path d="M${i * 4} -3V43M-3 ${i * 4}H43"/>`).join('')}<circle cx="29.500" cy="9.500" r="5.500"/></g>
+    <path d="M7 31h9l9-15" fill="none" stroke="#0d0e12" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29.500" cy="9.500" r="5.500" fill="${L.lime}"/></svg></section>
+  <section class="panel"><h2 class="mid">Спокій, потім ривок</h2><p class="lead muted">Пряма лінія зривається вгору й стає людиною з піднятою головою. Знак складено з тих самих ліній, що й фігурка у вправах.</p></section>
+</div>
+
+<section class="panel white" style="box-shadow:inset 0 0 0 1px #dcdce3"><h2 class="mid">Кольори</h2><p class="lead muted" style="margin-bottom:48px">Моноліт задає тон, лайм працює як різкий сигнал: CTA, активність, прогрес, обідок таймера. Помаранчевий з’являється лише в останні 10 секунд.</p>
+  <p class="small muted">Світла тема</p><div class="pills">${pill('Фон', L.bg)}${pill('Картка', L.surface)}${pill('Підкладка', L.raised)}${pill('Чорнило', L.ink)}</div>
+  <p class="small muted" style="margin-top:36px">Темна тема</p><div class="pills">${pill('Фон', D.bg)}${pill('Картка', D.surface)}${pill('Підкладка', D.raised)}${pill('Текст', D.ink)}</div>
+  <p class="small muted" style="margin-top:36px">Спільні й моноліт</p><div class="pills">${pill('Лайм', L.lime)}${pill('Фініш', L.heat)}${pill('Моноліт', L.block)}${pill('Темний блок', D.block)}</div>
+  <p class="small muted" style="margin-top:36px">Похідні для графіки (лайм на світлому не має 3:1, тому лінії беруть --signal)</p><div class="pills">${pill('Сигнал, світла', L.signal)}${pill('Фініш UI, світла', L['heat-ui'])}${pill('Помилка, світла', L.danger)}${pill('Помилка, темна', D.danger)}</div>
+  <div class="scroll" style="margin-top:56px"><table><tr><th>Контраст</th><th>Світла</th><th>Темна</th></tr>${pairs.map(([n, a, b]) => `<tr><td>${n}</td>${[L, D].map(T => { const r = ratio(T[a], T[b]), big = /3:1/.test(n), need = big ? 3 : 4.5; return `<td>${r.toFixed(1).replace('.', ',')}:1 <span class="muted small">${r >= 7 ? 'AAA' : r >= need ? (big ? 'AA (графіка)' : 'AA') : 'не проходить'}</span></td>`; }).join('')}</tr>`).join('')}</table></div></section>
+
+<section class="panel black"><div class="split"><div><div class="glyph">Аґ</div><h2 class="mid" style="margin-top:56px">Geologica</h2><p class="lead muted">Геометрична, з повною українською абеткою, безкоштовна на Google Fonts. Ваги 200–700.</p></div>
+  <div class="scroll"><table><tr><th>Стиль</th><th>Розмір / вага</th><th>Зразок</th></tr>${type.map(([n, s, w, x, ls]) => `<tr><td>${n}</td><td class="muted" style="white-space:nowrap">${s} / ${w}</td><td style="font-size:${s}px;font-weight:${w};letter-spacing:${ls};line-height:1.1;white-space:nowrap;">${x}</td></tr>`).join('')}<tr><td>Clock</td><td class="muted">64 / 300</td><td style="font-size:64px;font-weight:300;letter-spacing:-.05em;line-height:1">0:38</td></tr></table></div></div></section>
+
+<section class="panel"><h2 class="mid">Відступи й радіуси</h2><p class="lead muted" style="margin-bottom:48px">Крок 4 px. Поля екрана 16, між картками 8, усередині картки 20. Мінімальна зона дотику 44 px. Рамки 1 px, повний радіус лише в пігулок, CTA й навігації.</p>
+  <div class="space">${[4, 8, 12, 16, 20, 24, 32, 48].map(s => `<div><i style="width:${s * 1.5}px;height:${s * 1.5}px"></i>${s}</div>`).join('')}</div>
+  <div class="radii"><div style="border-radius:12px">12 · --r-s</div><div style="border-radius:18px">18 · --r-m</div><div style="border-radius:22px">22 · --r-l, картка</div><div style="border-radius:999px;place-items:center">повний · дія</div></div></section>
+
+<section class="panel white" style="box-shadow:inset 0 0 0 1px #dcdce3"><h2 class="mid">Liquid Glass</h2><p class="lead muted">Скло тільки на плаваючих шарах: навігація, верхні кнопки й шторки. Тло під шторкою затемнене й розмите, щоб текст сторінки не рябів. Верхній відблиск inset 0 1px 0, рамка 1 px.</p>
+  <div class="glassbed">${glass.map(([n, a, b, s]) => `<div style="background:rgba(255,255,255,${a});-webkit-backdrop-filter:blur(${b}px) saturate(${s}%);backdrop-filter:blur(${b}px) saturate(${s}%);border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)"><b>${n}</b>alpha ${a}</div>`).join('')}</div>
+  <p class="small muted" style="margin-top:20px">Світла: rgba(255,255,255,.36). Темна: rgba(16,19,27,.42). blur(30px) saturate(200%). Під навігацією лежить градієнтний fade, щоб іконки читались над контентом.</p></section>
+
+<section class="panel"><h2 class="mid">Рух: --ease</h2><p class="lead muted">cubic-bezier(.2, .8, .2, 1): швидкий старт, довге м’яке гальмування. Усі переходи 200–400 мс. За prefers-reduced-motion анімацій немає.</p>
+  <div class="easebox"><div class="ease-track"><div class="ease-dot"></div></div><code class="small">--ease: cubic-bezier(.2, .8, .2, 1)</code></div></section>
+
+<section class="panel white" style="box-shadow:inset 0 0 0 1px #dcdce3;--surface:#ededf2"><div class="split"><div><h2 class="mid">Іконки</h2><p class="lead muted">Сітка 24, штрих 1,75, круглі кінці.</p></div><div class="icons">${Object.keys(ICONS).map(k => `<div title="${k}">${ic(k)}</div>`).join('')}</div></div></section>
+
+<section class="panel monop"><h2 class="big">Дві схеми,<br>${EX.length} вправ</h2><p class="lead muted">Тіло: товщини 8 / 5,5 / 4,5, голова r 8,5, точки суглобів, пунктир підлоги. Обличчя: контур голови, лінія щелепи, вуха, шия й ключиці. Лаймова точка показує, куди поставити пальці, стрілка веде рух, м’яка пляма позначає активну зону.</p>
+  <div class="rigs">${rigDemo.map(([id, n]) => `<figure>${fig(id, true)}<figcaption>${n}</figcaption></figure>`).join('')}</div></section>
+
+<section class="panel"><h2 class="mid">Підготовка й таймер</h2><p class="lead muted">Спершу спокійний екран із кроками, потім таймер, на якому кроки не зникають.</p>
+  <div class="scroll" style="margin-top:32px"><table><tr><th>Режим</th><th>Вправ</th><th>Що робить таймер</th></tr>
+  ${[['massage', 'Масаж. Кожен крок має свій час (stepSec), на переході м’який сигнал.'], ['hold', 'Утримання, розтяжка, дихання. Так само за stepSec: «Крок 1 з 3 · ще 12 с».'], ['cycle', 'Повтори. Видно всі кроки, поточна фаза підсвічується в такт фігурці.']].map(([m, d]) => `<tr><td>${m}</td><td>${EX.filter(e => e.mode === m).length}</td><td>${d}</td></tr>`).join('')}
+  <tr><td>sides: true</td><td>${EX.filter(e => e.sides).length}</td><td>Ліва сторона, 4 с «Зміни сторону» з кнопкою «Готово, далі», права сторона. Схема віддзеркалюється.</td></tr></table></div></section>
+
+<section class="panel monop"><h2 class="mid">Схеми обличчя й шиї</h2><p class="lead muted">Під кожною схемою є короткий підпис напрямку.</p>
+  <div class="rigs">${EX.filter(e => e.rig === 'face').map(e => `<figure>${fig(e.id, true)}<figcaption>${e.n}<br><b style="color:var(--lime);font-weight:600">${e.dir}</b></figcaption></figure>`).join('')}</div></section>
+
+<section class="panel"><h2 class="mid">Інтерактивні стани</h2><p class="lead muted">Default, hover, active, disabled, error, empty. Помилка завжди має іконку й текст, а не лише колір.</p>${states}</section>
+
+<div class="two">${kit('light', 'Світла: компоненти')}${kit('dark', 'Темна: компоненти')}</div>
+
+<section class="panel"><h2 class="big">Екрани</h2><p class="lead muted">Світла тема: від першого запуску до профілю.</p><div class="shots">${scr.map(s => shot(...s, 'light')).join('')}</div></section>
+<section class="panel" data-theme="dark"><h2 class="big">Увечері</h2><p class="lead muted">Темна тема, усі ${scr.length} екранів.</p><div class="shots">${scr.map(s => shot(...s, 'dark')).join('')}</div></section>
+
+<section class="panel black"><h2 class="big">${EX.length} вправ</h2><p class="lead muted">${Object.keys(CATS).length} категорій у сітці 2×3. Це не медична порада: при болю чи нездужанні вправу слід зупинити.</p>
+  <div class="moves">${EX.map(e => `<figure>${fig(e.id)}<figcaption>${e.n}</figcaption></figure>`).join('')}</div>
+  <div class="scroll extab">${byCat.map(([k, t, list]) => `<h3>${t} <span class="muted small">${list.length}</span></h3><table><tr><th>Вправа</th><th>id</th><th>Рівень</th><th>Контекст</th><th>Режим</th><th>Сторони</th><th>Зона</th></tr>${list.map(e => `<tr><td>${e.n}</td><td class="muted">${e.id}</td><td>${e.lvl}</td><td>${e.ctx}</td><td>${e.mode}</td><td>${e.sides ? 'так' : '—'}</td><td>${e.zone}</td></tr>`).join('')}</table>`).join('')}</div></section>
+
+<section class="panel monop"><h2 class="big" style="margin-top:12px">Раптом час порухатись</h2><div style="max-width:360px;margin-top:40px"><a class="btn" style="text-decoration:none" href="index.html"><span>Відкрити прототип</span><span class="dot">${ic('right')}</span></a></div></section>`;
+</script>
+</body>
+</html>
