@@ -4,6 +4,7 @@ const KEY = 'raptom.v2', OLD = 'raptom.v1';
 const MIN = 60e3, DAY = 864e5;
 const q = new URLSearchParams(location.search);
 const DEMO = q.get('demo'); // ?demo=home&theme=dark показує один екран із тестовими даними
+const IN_TG = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData); // відкрито всередині Telegram: нагадування шле бот
 const MONO = ['welcome', 'verify', 'guide'];
 const NAV = [['home', 'home', 'Головна'], ['moves', 'moves', 'Тренування'], ['progress', 'chart', 'Прогрес'], ['settings', 'tune', 'Ще']];
 const SKIP = { public: 'На людях', road: 'У дорозі', busy: 'Зайнятий', tired: 'Немає сил' };
@@ -385,8 +386,10 @@ const V = {
       <div class="card ink"><p class="kicker">До ${fromIso(S.end).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' })}</p><p class="num" style="font-size:76px;margin:14px 0 6px;font-weight:600">${days}</p><p>${plural(days, 'день', 'дні', 'днів')} руху</p></div>
       <div class="grid2"><div class="card"><p class="num">${S.count}</p><p class="small muted" style="margin-top:8px">${plural(S.count, 'нагадування', 'нагадування', 'нагадувань')} на день</p></div>
       <div class="card"><p class="num">${S.from}–${S.to}</p><p class="small muted" style="margin-top:8px">години нагадувань</p></div></div>
-      <div class="card set"><div class="row">${ic('bell')}<p class="h2">Сповіщення</p></div><p class="small muted">Нагадування приходять, поки ця сторінка відкрита.</p>
-      <button class="btn2 solo" data-act="notify">Дозволити сповіщення</button></div>
+      ${IN_TG
+        ? `<div class="card set"><div class="row">${ic('bell')}<p class="h2">Сповіщення</p></div><p class="small muted">Нагадування приходять у чат із ботом, як звичайні повідомлення Telegram. Не вимикай звук цього чату.</p></div>`
+        : `<div class="card set"><div class="row">${ic('bell')}<p class="h2">Сповіщення</p></div><p class="small muted">Нагадування приходять, поки ця сторінка відкрита.</p>
+      <button class="btn2 solo" data-act="notify">Дозволити сповіщення</button></div>`}
       <div class="grow"></div>${cta(btn('Далі', 'enter'))}</div>`;
   },
 
@@ -490,7 +493,7 @@ const V = {
       <button class="card row between" data-act="profile"><span class="row">${avatar(true)}<span><b class="row-t">${esc(S.name || 'Без імені')}</b><span class="small muted">${S.auth.in ? esc(S.auth.email) : 'Без акаунта'}</span></span></span>${ic('right')}</button>
       <p class="h2 sect">Нагадування</p>
       ${controls()}${windowCard()}
-      ${rowBtn('Дозволити сповіщення', 'Приходять, поки сторінка відкрита', 'notify', 'bell')}
+      ${IN_TG ? `<div class="card"><p class="b">Сповіщення</p><p class="small muted">Приходять у чат із ботом. Не вимикай звук цього чату.</p></div>` : rowBtn('Дозволити сповіщення', 'Приходять, поки сторінка відкрита', 'notify', 'bell')}
       <p class="h2 sect">Вправи</p>
       <div class="card set"><p class="h2">Мій стан</p>${STATES.map((s, i) => opt(s.t, s.d, 'state:' + i, S.state === i)).join('')}</div>
       <div class="card set"><p class="h2">Що надсилати</p><div class="chips wrap" role="group" aria-label="Категорії">${Object.entries(CATS).map(([k, t]) => `<button class="chip" data-act="cat:${k}" aria-pressed="${S.cats.includes(k)}">${t}</button>`).join('')}</div></div>
