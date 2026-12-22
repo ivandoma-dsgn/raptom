@@ -419,7 +419,7 @@ input[type='date'] { border: 1px solid var(--line); background: var(--raised); b
 .zmap i { display: block; height: 10px; border-radius: 99px; background: var(--raised); position: relative; overflow: hidden; }
 .zmap i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); min-width: 0; border-radius: inherit; background: var(--lime); box-shadow: 0 0 0 1px rgba(12, 14, 8, .25) inset; transition: width .6s var(--ease); }
 .zmap .lit .zt .small { color: var(--ink); font-weight: 600; }
-.nudge { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; width: 100%; min-height: 56px; padding: 12px 16px; border-radius: 20px; background: var(--lime); color: var(--on-lime); border: 0; font: inherit; }
+.nudge { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; width: 100%; min-height: 56px; padding: 12px 16px; border-radius: 20px; background: var(--lime); color: var(--on-lime); border: 0; font: inherit; }
 .nudge > span { display: flex; flex-direction: column; }
 .nudge .small { color: var(--on-lime); opacity: .8; }
 /* ---------- Telegram: повний екран і безпечні зони ---------- */

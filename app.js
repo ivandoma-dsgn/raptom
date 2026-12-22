@@ -35,7 +35,6 @@ const secText = s => s < 60 ? `${s} с` : s % 60 ? `${Math.floor(s / 60)} хв $
 /* скільки вже зроблено: одна формула для Головної, «Готово» і Прогресу */
 const formatTotalTime = totalSec => { const s = Math.round(totalSec) || 0; return s < 60 ? `${s} с` : `${Math.round(s / 60)} хв`; };
 const sumSec = list => list.reduce((a, l) => a + (+l.sec || 0), 0);
-const hash = s => { let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return (h >>> 0).toString(16); }; // лише для прототипу
 const exOf = id => byId(id) || EX[0];
 const logName = l => (byId(l.id) ? byId(l.id).n : 'Вправа');
 const demoNow = (() => { const d = new Date(); d.setHours(15, 10, 0, 0); return d.getTime(); })();
@@ -49,7 +48,7 @@ function fresh() {
   if (end <= addDays(now, 7)) end = new Date(y + 1, 1, 7);
   return { v: 3, theme: 'auto', sound: true, fastStart: false, onboarded: false, guided: false, name: '', goal: null, state: 0, cats: [], count: 3, dur: 60, from: 10, to: 20,
     start: iso(now), end: iso(end), focus: 'any', tr: { mode: 'warm', mins: 10, zones: [] }, quiet: '', missedPending: 0, log: [], events: [], hurt: [], recent: [], plan: null,
-    snooze: null, cur: null, factor: 1, factorBeforeRate: null, auth: { in: false, guest: false, email: '', ph: '', since: 0 } };
+    snooze: null, cur: null, factor: 1, factorBeforeRate: null, auth: { in: false, guest: false, email: '', since: 0 } };
 }
 const mapCat = c => (Object.hasOwn(CATS, c) ? c : Object.hasOwn(CAT_OLD, c) ? CAT_OLD[c] : null);
 const mapGoal = g => (GOALS.some(x => x.id === g) ? g : Object.hasOwn(GOAL_OLD, g) ? GOAL_OLD[g] : null);
@@ -80,7 +79,8 @@ function sanitize(s, o, fromV1) {
   if (s.cur && !byId(s.cur)) s.cur = null;
   s.snooze = num(s.snooze, 0, Infinity, null);
   if (!s.plan || !Array.isArray(s.plan.slots)) s.plan = null;
-  s.auth = { in: false, guest: false, email: '', ph: '', since: 0, ...(s.auth && typeof s.auth === 'object' ? s.auth : {}) };
+  s.auth = { in: false, guest: false, email: '', since: 0, ...(s.auth && typeof s.auth === 'object' ? s.auth : {}) };
+  delete s.auth.ph; // раніше тут лежав відбиток пароля: стираємо, паролі не зберігаємо
   if (fromV1 && s.onboarded) s.auth.guest = true; // старі користувачі не бачать екран акаунта
   s.name = String(s.name || '').slice(0, 20);
   /* у v2 коефіцієнт рахувався з журналу: переносимо його значення */
@@ -370,6 +370,7 @@ const V = {
       ${field('f-email', 'Email', 'email', form.email, e.email, 'email')}
       ${field('f-pass', 'Пароль', 'password', form.pass, e.pass, login ? 'current-password' : 'new-password')}
       ${login ? '' : `<button class="check ${e.agree ? 'bad' : ''}" role="checkbox" aria-checked="${form.agree}" data-act="agree"><span class="box">${ic('check')}</span><span class="small">Я розумію, що вправи не замінюють лікаря.${e.agree ? `<span class="err" role="alert" style="padding:4px 0 0">${ic('close')}${e.agree}</span>` : ''}</span></button>`}
+      <p class="small muted">Це демонстрація: пароль нікуди не надсилається й не зберігається. Не вводь свій справжній пароль.</p>
       </div><div class="grow"></div>
       ${cta(`${btn('Продовжити', 'authsubmit')}<button class="link" data-act="guest">Продовжити без акаунта</button>`)}</div>`;
   },
@@ -585,7 +586,7 @@ function startCd() { stopCd(); cd = 30; if (DEMO) return; cdT = setInterval(() =
 function stopCd() { clearInterval(cdT); cdT = 0; }
 function afterAuth() { if (S.onboarded) go2('home'); else { step = 1; go2('onb'); } }
 function authDone() {
-  S.auth = { in: true, guest: false, email: pending.email, ph: pending.ph, since: Date.now() }; save();
+  S.auth = { in: true, guest: false, email: pending.email, since: Date.now() }; save();
   const nx = pending.next; pending = null; stopCd();
   if (nx === 'ready') go2('ready');
   else if (nx === 'profile') { go2('profile'); toast('Готово. Дані лишаються на цьому пристрої'); }
@@ -722,10 +723,9 @@ const A = {
     if (!EMAIL.test(em)) e.email = 'Введи email у форматі name@mail.com';
     if (!passOk(form.pass)) e.pass = 'Мінімум 8 символів, літери й цифри';
     if (!login && !form.agree) e.agree = 'Підтверди, щоб продовжити';
-    if (!Object.keys(e).length && login && S.auth.email === em.toLowerCase() && S.auth.ph && S.auth.ph !== hash(form.pass)) e.pass = 'Невірний пароль';
     form.err = e;
     if (Object.keys(e).length) { render(); const first = e.email ? 'f-email' : e.pass ? 'f-pass' : null; if (first) byRef(first)?.focus(); return; }
-    pending = { email: em.toLowerCase(), ph: hash(form.pass), mode: authCtx.mode, next: authCtx.next }; otp = ''; startCd(); go2('verify');
+    pending = { email: em.toLowerCase(), mode: authCtx.mode, next: authCtx.next }; otp = ''; startCd(); go2('verify');
     byRef('otp')?.focus();
   },
   guest: () => { S.auth = { ...S.auth, in: false, guest: true }; save(); if (authCtx.next === 'ready') go2('ready'); else if (authCtx.next === 'profile') go2('profile'); else afterAuth(); },
@@ -743,7 +743,7 @@ const A = {
     onOk: () => {
       const a = byRef('pw1').value, b = byRef('pw2').value, err = !passOk(a) ? 'Мінімум 8 символів, літери й цифри' : a !== b ? 'Паролі не збігаються' : '';
       if (err) { M.err = err; render(); byRef('pw1')?.focus(); return false; }
-      S.auth.ph = hash(a); save(); toast('Пароль змінено');
+      toast('Пароль змінено');
     } }),
   logout: () => modal({ t: 'Вийти з акаунта?', d: 'Дані на цьому пристрої залишаться.', ok: 'Вийти', cancel: 'Лишитись', danger: true,
     onOk: () => { S.auth = { ...fresh().auth, guest: true }; save(); M = null; go2('profile'); toast('Вихід виконано'); return false; } }),
@@ -793,7 +793,7 @@ if (DEMO) {
   document.body.classList.add('show-status');
   const t = new Date(demoNow), ids = ['wall-stand', 'cat-cow', 'bridge', 'chin-tuck', 'bird-dog', 'wall-push', 'breath', 'box-breath', 'lymph-sweep'], at = (h, m = 0) => new Date(t.getFullYear(), t.getMonth(), t.getDate(), h, m).getTime();
   Object.assign(S, { onboarded: !/^(welcome|onb|auth|verify)/.test(DEMO), name: 'Марко', goal: 'face', state: q.get('state') ? +q.get('state') : 0, cats: ['face', 'neck', 'breath', 'stretch'], start: iso(DEMO === 'ready' ? t : addDays(t, -16)), end: iso(addDays(t, 34)), cur: q.get('cur') || 'jaw-release',
-    hurt: ['pushup'], auth: { in: !q.get('guest'), guest: !!q.get('guest'), email: 'marko@mail.ua', ph: 'x', since: demoNow } });
+    hurt: ['pushup'], auth: { in: !q.get('guest'), guest: !!q.get('guest'), email: 'marko@mail.ua', since: demoNow } });
   for (let d = 16; d >= 0; d--) if (![12, 7, 3].includes(d)) for (let k = 0; k < (d ? 1 + (d * 5) % 3 : 2); k++) {
     const x = addDays(t, -d); x.setHours(11 + k * 3, 17 + (d * 13 + k * 7) % 40);
     S.log.push({ id: ids[(d + k) % ids.length], sec: 45 + ((d + k) % 3) * 15, ts: x.getTime(), rate: 'ok' });
