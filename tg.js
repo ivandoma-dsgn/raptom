@@ -33,7 +33,7 @@
     try {
       if (typeof S === 'undefined' || !S.onboarded) return;
       const today = new Date().toISOString().slice(0, 10);
-      const s = { count: S.count, from: S.from, to: S.to, state: S.state, cats: S.cats, hurt: S.hurt, tz: -new Date().getTimezoneOffset(), pausedToday: S.quiet === today };
+      const s = { lang: S.lang, count: S.count, from: S.from, to: S.to, state: S.state, cats: S.cats, hurt: S.hurt, tz: -new Date().getTimezoneOffset(), pausedToday: S.quiet === today };
       const body = JSON.stringify({ initData: tg.initData, settings: s });
       if (body === last) return; last = body;
       fetch(API + '/api/sync', { method: 'POST', headers: { 'content-type': 'application/json' }, body }).catch(() => { last = ''; });

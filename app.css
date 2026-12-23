@@ -426,3 +426,13 @@ input[type='date'] { border: 1px solid var(--line); background: var(--raised); b
 .in-telegram .phone { padding-top: var(--tg-top, 0px); }
 .in-telegram .nav { bottom: max(18px, env(safe-area-inset-bottom), var(--tg-bottom, 0px)); background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--line); box-shadow: 0 14px 34px rgba(0, 0, 0, .22); }
 .in-telegram .cta { padding-bottom: max(var(--s6), env(safe-area-inset-bottom), var(--tg-bottom, 0px)); }
+
+/* поля кількості та годин */
+.num-in { font: inherit; color: inherit; background: transparent; border: 0; border-radius: 12px; padding: 0; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.num-in:focus-visible { outline: 2px solid var(--lime); }
+.num-in::-webkit-inner-spin-button, .num-in::-webkit-outer-spin-button { -webkit-appearance: none; }
+.stepper .num .num-in { width: 3ch; }
+select.num-in { -webkit-appearance: menulist; appearance: auto; text-align: left; cursor: pointer; width: 100%; }
+select.num-in option { font-size: 16px; color: #0d0e12; background: #f4f4f7; }
+.chip.allday { align-self: flex-start; }
+select.num-in.num { font-size: 28px; font-weight: 600; line-height: 1.3; }
