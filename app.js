@@ -5,7 +5,7 @@ const MIN = 60e3, DAY = 864e5;
 const q = new URLSearchParams(location.search);
 const DEMO = q.get('demo'); // ?demo=home&theme=dark показує один екран із тестовими даними
 const IN_TG = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData); // відкрито всередині Telegram: нагадування шле бот
-const MONO = ['welcome', 'verify', 'guide'];
+const MONO = ['language', 'welcome', 'verify', 'guide'];
 const NAV = [['home', 'home', 'Головна'], ['moves', 'moves', 'Тренування'], ['progress', 'chart', 'Прогрес'], ['settings', 'tune', 'Ще']];
 const SKIP = { public: 'На людях', road: 'У дорозі', busy: 'Зайнятий', tired: 'Немає сил' };
 const FOCUS = [['any', 'Будь-яка'], ['face', 'Обличчя<br>й щелепа'], ['neck', 'Шия й очі'], ['body', 'Тіло']];
@@ -46,7 +46,7 @@ function fresh() {
   const now = new Date(), y = now.getFullYear();
   let end = new Date(y, 1, 7);
   if (end <= addDays(now, 7)) end = new Date(y + 1, 1, 7);
-  return { v: 3, lang: 'uk', theme: 'auto', sound: true, fastStart: false, onboarded: false, guided: false, name: '', goal: null, state: 0, cats: [], count: 3, dur: 60, from: 10, to: 20,
+  return { v: 3, lang: 'uk', langPicked: false, theme: 'auto', sound: true, fastStart: false, onboarded: false, guided: false, name: '', goal: null, state: 0, cats: [], count: 3, dur: 60, from: 10, to: 20,
     start: iso(now), end: iso(end), focus: 'any', tr: { mode: 'warm', mins: 10, zones: [] }, quiet: '', missedPending: 0, log: [], events: [], hurt: [], recent: [], plan: null,
     snooze: null, cur: null, factor: 1, factorBeforeRate: null, auth: { in: false, guest: false, email: '', since: 0 } };
 }
@@ -67,7 +67,7 @@ function sanitize(s, o, fromV1) {
     return r;
   });
   s.events = arr(s.events).filter(e => e && e.type && Number.isFinite(e.ts)).map(e => (e.type === 'miss' ? { ...e, type: 'missed' } : e));
-  s.state = num(s.state, 0, 2, 0); s.count = Math.round(num(s.count, 1, MAX_COUNT, 3)); if (!['uk', 'en'].includes(s.lang)) s.lang = 'uk'; s.dur = [30, 60, 120, 180].includes(+s.dur) ? +s.dur : 60;
+  s.state = num(s.state, 0, 2, 0); s.count = Math.round(num(s.count, 1, MAX_COUNT, 3)); if (!['uk', 'en'].includes(s.lang)) s.lang = 'uk'; s.langPicked = !!s.langPicked || !!s.onboarded; s.dur = [30, 60, 120, 180].includes(+s.dur) ? +s.dur : 60;
   s.from = Math.round(num(s.from, 0, 23, 10)); s.to = Math.round(num(s.to, s.from + 1, 24, 20));
   if (!FOCUS.some(f => f[0] === s.focus)) s.focus = 'any';
   const tr = s.tr && typeof s.tr === 'object' ? s.tr : {};
@@ -320,13 +320,12 @@ const title = (t, d = '') => `<div class="head"><h1 class="display" style="font-
 const initials = () => { const n = (S.name || '').trim(); return n ? n.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() : S.auth.email ? S.auth.email[0].toUpperCase() : 'R'; };
 const avatar = sm => `<span class="avatar ${sm ? 'sm' : ''}" aria-hidden="true">${esc(initials())}</span>`;
 function controls() {
-  return `<div class="card set"><div><p class="h2">Нагадувань на день</p><p class="small muted">Одне нагадування — одна вправа</p></div>${stepper(`<input class="num-in" id="count-in" type="number" inputmode="numeric" min="1" max="${MAX_COUNT}" value="${S.count}" aria-label="Нагадувань на день">`, 'count', 'Нагадувань на день')}${S.count > (S.to - S.from) * 4 ? '<p class="small muted">У такому вікні прийде не більше одного нагадування на 15 хвилин.</p>' : ''}</div>
+  return `<div class="card set"><div><p class="h2">Нагадувань на день</p><p class="small muted">Одне нагадування — одна вправа. Торкнись числа, щоб ввести своє</p></div>${stepper(`<input class="num-in" id="count-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="${S.count}" aria-label="Нагадувань на день">`, 'count', 'Нагадувань на день')}${S.count > (S.to - S.from) * 4 ? '<p class="small muted">У такому вікні прийде не більше одного нагадування на 15 хвилин.</p>' : ''}</div>
   <div class="card set"><p class="h2">Тривалість вправи</p>${seg([[30, '30 с'], [60, '1 хв'], [120, '2 хв'], [180, '3 хв']], 'dur', S.dur, 'Тривалість вправи')}</div>`;
 }
 function windowCard() {
-  const hours = (v, a, z) => Array.from({ length: z - a + 1 }, (_, i) => a + i).map(h => `<option value="${h}" ${h === v ? 'selected' : ''}>${h}:00</option>`).join('');
-  const one = (t, v, a, min, max) => `<div class="card set"><p class="kicker">${t}</p><select class="num-in num" id="${a}-in" aria-label="${t}">${hours(v, min, max)}</select><div class="row">${round('minus', a + ':-1', `${t}: раніше`)}${round('plus', a + ':1', `${t}: пізніше`)}</div></div>`;
-  return `<div class="grid2">${one('Початок', S.from, 'from', 0, S.to - 1)}${one('Кінець', S.to, 'to', S.from + 1, 24)}</div>
+  const one = (t, v, a) => `<div class="card set"><p class="kicker">${t}</p><span class="num" aria-live="polite">${v}:00</span><div class="row">${round('minus', a + ':-1', `${t}: раніше`)}${round('plus', a + ':1', `${t}: пізніше`)}</div></div>`;
+  return `<div class="grid2">${one('Початок', S.from, 'from')}${one('Кінець', S.to, 'to')}</div>
   <button class="chip allday" data-act="allday" aria-pressed="${S.from === 0 && S.to === 24}">Цілодобово</button>`;
 }
 function timeline(slot) {
@@ -344,9 +343,17 @@ const feelBox = e => `<div class="feel"><b>Відчуття та стоп-сиг
 
 /* ---------- екрани ---------- */
 const V = {
-  welcome: () => `<div class="view full" tabindex="-1">
+  language: () => `<div class="view full" tabindex="-1">
     <div class="row" style="padding:6px 8px;gap:8px">${LOGO}<span class="h2">raptom</span></div>
-    ${langSeg()}
+    <div class="grow"></div>
+    <div class="head" data-no-i18n><h1 class="display" style="font-size:40px">Обери мову<br>Choose language</h1></div>
+    <div class="set" style="gap:var(--s2);margin-top:var(--s5)" data-no-i18n>
+      ${[['uk', 'Українська', 'Продовжити українською'], ['en', 'English', 'Continue in English']].map(([k, t, d]) => `<button class="opt langopt" lang="${k}" data-act="picklang:${k}"><span><b>${t}</b><span class="small muted">${d}</span></span>${ic('right')}</button>`).join('')}
+    </div>
+    <p class="small muted center" data-no-i18n style="margin-top:var(--s5)">Мову можна змінити в «Ще» · You can change it in “More”</p>
+    <div class="grow"></div></div>`,
+  welcome: () => `<div class="view full" tabindex="-1">
+    <div class="row" style="padding:6px 8px;gap:8px">${LOGO}<span class="h2">raptom</span><span class="grow"></span><button class="chip" data-act="language" data-no-i18n aria-label="Мова / Language">${(q.get('lang') || S.lang) === 'en' ? 'EN' : 'UA'}</button></div>
     <div class="hero-fig">${fig('jab-cross')}</div>
     <div class="head"><h1 class="display">Раптом час порухатись</h1>
     <p class="muted" style="margin-top:14px">Одна коротка вправа в несподіваний момент дня. Пам’ятати не треба: ми нагадаємо.</p></div>
@@ -669,9 +676,11 @@ const A = {
     if (S.cats.includes(v)) { if (S.onboarded && S.cats.length === 1) return toast('Лиши хоча б одну категорію'); S.cats = S.cats.filter(c => c !== v); } else S.cats.push(v);
     refreshPick(); save(); render();
   },
-  count: v => { S.count = clamp(S.count + +v, 1, MAX_COUNT); replan(); },
+  count: v => { if (+v > 0 && S.count >= MAX_COUNT) return toast('Найбільше 24 нагадування на день'); S.count = clamp(S.count + +v, 1, MAX_COUNT); replan(); },
   allday: () => { if (S.from === 0 && S.to === 24) { S.from = 10; S.to = 20; } else { S.from = 0; S.to = 24; } replan(); },
-  lang: v => { S.lang = v; save(); render(); },
+  lang: v => { S.lang = v; S.langPicked = true; save(); render(); },
+  picklang: v => { S.lang = v; S.langPicked = true; save(); go2('welcome'); },
+  language: () => go2('language'),
   dur: v => { S.dur = +v; save(); render(); },
   from: v => { S.from = clamp(S.from + +v, 0, S.to - 1); replan(); },
   to: v => { S.to = clamp(S.to + +v, S.from + 1, 24); replan(); },
@@ -749,8 +758,10 @@ document.addEventListener('click', e => {
   const raw = b.dataset.act, i = raw.indexOf(':'), fn = A[i < 0 ? raw : raw.slice(0, i)];
   if (fn) fn(i < 0 ? undefined : raw.slice(i + 1));
 });
+document.addEventListener('focusin', e => { if (e.target.id === 'count-in') e.target.select(); });
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.id === 'count-in') t.value = t.value.replace(/\D/g, '').slice(0, 2);
   if (t.id === 'name') S.name = t.value.trim();
   else if (t.id === 'f-email') form.email = t.value;
   else if (t.id === 'f-pass') form.pass = t.value;
@@ -764,15 +775,14 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const { id, value } = e.target;
-  if (id === 'count-in') { S.count = Math.round(clamp(+value || S.count, 1, MAX_COUNT)); return replan(); }
-  if (id === 'from-in') { S.from = clamp(+value, 0, S.to - 1); return replan(); }
-  if (id === 'to-in') { S.to = clamp(+value, S.from + 1, 24); return replan(); }
+  if (id === 'count-in') { const n = parseInt(value, 10); S.count = Number.isFinite(n) ? clamp(n, 1, MAX_COUNT) : S.count; replan(); if (n > MAX_COUNT) toast('Найбільше 24 нагадування на день'); return; }
 });
 document.addEventListener('change', e => { if (e.target.id === 'end' && e.target.value > iso(new Date())) { S.end = e.target.value; save(); render(); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && M) return A['m-cancel']();
   if (e.key !== 'Enter') return;
   const id = e.target.id;
+  if (id === 'count-in') return e.target.blur();
   if (id === 'name') A.next(); else if (id === 'f-email' || id === 'f-pass') A.authsubmit(); else if (id === 'pname') A.savename();
 });
 dark.addEventListener('change', () => { applyTheme(); renderRig(); });
@@ -788,7 +798,7 @@ if (DEMO) {
   document.getElementById('stage').classList.remove('framed');
   document.body.classList.add('show-status');
   const t = new Date(demoNow), ids = ['wall-stand', 'cat-cow', 'bridge', 'chin-tuck', 'bird-dog', 'wall-push', 'breath', 'box-breath', 'lymph-sweep'], at = (h, m = 0) => new Date(t.getFullYear(), t.getMonth(), t.getDate(), h, m).getTime();
-  Object.assign(S, { onboarded: !/^(welcome|onb|auth|verify)/.test(DEMO), name: 'Марко', goal: 'face', state: q.get('state') ? +q.get('state') : 0, cats: ['face', 'neck', 'breath', 'stretch'], start: iso(DEMO === 'ready' ? t : addDays(t, -16)), end: iso(addDays(t, 34)), cur: q.get('cur') || 'jaw-release',
+  Object.assign(S, { onboarded: !/^(language|welcome|onb|auth|verify)/.test(DEMO), name: 'Марко', goal: 'face', state: q.get('state') ? +q.get('state') : 0, cats: ['face', 'neck', 'breath', 'stretch'], start: iso(DEMO === 'ready' ? t : addDays(t, -16)), end: iso(addDays(t, 34)), cur: q.get('cur') || 'jaw-release',
     hurt: ['pushup'], auth: { in: !q.get('guest'), guest: !!q.get('guest'), email: 'marko@mail.ua', since: demoNow } });
   for (let d = 16; d >= 0; d--) if (![12, 7, 3].includes(d)) for (let k = 0; k < (d ? 1 + (d * 5) % 3 : 2); k++) {
     const x = addDays(t, -d); x.setHours(11 + k * 3, 17 + (d * 13 + k * 7) % 40);
@@ -812,6 +822,7 @@ if (DEMO) {
   const sync = () => document.body.classList.toggle('show-status', innerWidth >= 560);
   sync(); addEventListener('resize', sync);
   if (S.onboarded) { refreshPick(); view = 'home'; save(); }
+  else if (!S.langPicked) view = 'language';
   setInterval(tick, 5000); setTimeout(tick, 1500);
 }
 setInterval(timerFrame, 100);

@@ -112,7 +112,7 @@ window.I18N = (function () {
     'Пн': 'Mo', 'Вт': 'Tu', 'Ср': 'We', 'Чт': 'Th', 'Пт': 'Fr', 'Сб': 'Sa', 'Нд': 'Su', 'Вправа': 'Exercise',
     'На людях': 'In public', 'У дорозі': 'On the go', 'Зайнятий': 'Busy', 'Немає сил': 'No energy',
     'Налаштування': 'Settings', 'Без імені': 'No name', 'Без акаунта': 'No account', 'Нагадування': 'Reminders', 'Приходять у чат із ботом. Не вимикай звук цього чату.': 'They arrive in the bot chat. Keep it unmuted.', 'Приходять, поки сторінка відкрита': 'They arrive while the page is open',
-    'Нагадувань на день': 'Reminders per day', 'Одне нагадування — одна вправа': 'One reminder, one exercise', 'У такому вікні прийде не більше одного нагадування на 15 хвилин.': 'In this window you get at most one reminder per 15 minutes.', 'Менше': 'Less', 'Більше': 'More', 'Тривалість вправи': 'Exercise length',
+    'Нагадувань на день': 'Reminders per day', 'Одне нагадування — одна вправа. Торкнись числа, щоб ввести своє': 'One reminder, one exercise. Tap the number to type your own', 'Найбільше 24 нагадування на день': 'The maximum is 24 reminders a day', 'Одне нагадування — одна вправа': 'One reminder, one exercise', 'У такому вікні прийде не більше одного нагадування на 15 хвилин.': 'In this window you get at most one reminder per 15 minutes.', 'Менше': 'Less', 'Більше': 'More', 'Тривалість вправи': 'Exercise length',
     'Початок': 'From', 'Кінець': 'To', 'Цілодобово': 'All day (24 h)',
     'Вправи': 'Exercises', 'Мій стан': 'My state', 'Що надсилати': 'What to send', 'Моя ціль': 'My goal', 'Не обрано': 'Not chosen', 'Категорії вправ оновляться під неї.': 'Exercise categories update to match it.', 'Ціль змінено': 'Goal changed', 'Лиши хоча б одну категорію': 'Keep at least one category',
     'Виключені вправи': 'Excluded exercises', 'Повернути': 'Restore', 'Порожньо. Тут будуть вправи, після яких було боляче.': 'Empty. Exercises that hurt will be listed here.',
@@ -187,8 +187,8 @@ window.I18N = (function () {
 
   const ATTR = ['aria-label', 'placeholder'];
   function walk(n) {
-    if (n.nodeType === 3) { const v = t(n.data); if (v !== n.data) n.data = v; return; }
-    if (n.nodeType !== 1) return;
+    if (n.nodeType === 3) { if (n.parentElement && n.parentElement.closest('[data-no-i18n]')) return; const v = t(n.data); if (v !== n.data) n.data = v; return; }
+    if (n.nodeType !== 1 || n.hasAttribute('data-no-i18n')) return;
     for (const a of ATTR) { const o = n.getAttribute(a); if (o) { const v = t(o); if (v !== o) n.setAttribute(a, v); } }
     for (const c of n.childNodes) walk(c);
   }
